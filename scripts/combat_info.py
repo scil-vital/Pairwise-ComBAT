@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-
+# -*- coding: utf-8 -*-
 """
 Print info on the data available in the CSV file.
 """
@@ -9,7 +9,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
-from vanilla_combat.utils.combatio import load_sites_data
+from classic_combat.utils.combatio import load_sites_data
 
 
 def count_by_category(df, column_name, bundles, metrics):
