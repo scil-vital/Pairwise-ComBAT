@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 Visualizes reference site (target) and moving site before (raw) and after (combat) harmonization.
 To view several sites at once, use combat_quick_visualize.py.
@@ -32,7 +33,7 @@ Display options:
     allow you to remove elements such as disease data.
     The --display_point option will display data moving with a scatterplot rather than a curve.
     With the --display_errors option, it displays the uncertainty value (uncertainty)
-    or the error bars (bound) in the post-harmonization graph, ONLY with the “single_subject”
+    or the error bars (bound) in the post-harmonization graph, ONLY with the "single_subject"
     harmonization. For the moment, this option is only available for the --display_point option.
 
 # Default usage:
@@ -71,9 +72,9 @@ from itertools import product
 import numpy as np
 import pandas as pd
 
-from vanilla_combat.utils.combatio import load_sites_data
-from vanilla_combat.utils.scilpy_utils import add_overwrite_arg, add_verbose_arg
-from vanilla_combat.visualization.plots import (
+from classic_combat.utils.combatio import load_sites_data
+from classic_combat.utils.scilpy_utils import add_overwrite_arg, add_verbose_arg
+from classic_combat.visualization.plots import (
     add_errorbars_to_plot,
     add_reference_percentiles_to_curve,
     add_scatterplot_to_curve,
@@ -81,7 +82,7 @@ from vanilla_combat.visualization.plots import (
     initiate_joint_marginal_plot,
     update_global_figure_style_and_save,
 )
-from vanilla_combat.visualization.viz import (
+from classic_combat.visualization.viz import (
     compute_reference_windows_and_percentiles_by_windows,
     compute_site_curve,
     custom_palette,
