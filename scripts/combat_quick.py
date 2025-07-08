@@ -9,14 +9,14 @@ combat_visualize_harmonization.py. The exact commands are printed in the termina
 Harmonization method:
     pairwise:
             uses both moving and reference data to fit the covariates regression parameters
-            (Beta_mov). Fortin et al., 2017 method, see https://pubmed.ncbi.nlm.nih.gov/28826946/
+            (Beta_mov). Fortin et al., 2017 method, see https://pubmed.ncbi.nlm.nih.gov/28826946/ TODO
 
 NOTE: the harmonization parameters are preset. See default settings.
       If the reference site is MRC-CBSU_Siemens_3T_2, it's renamed CamCAN in the figures.
 
 Example:
 
-# Harmonized with the Pairwise method (i.e. Fortin et al., (2017) method)
+# Harmonized with the Pairwise method (i.e. Fortin et al., (2017) method) TODO
 combat_quick.py reference_site.raw.csv.gz moving_site.raw.csv.gz
 
 

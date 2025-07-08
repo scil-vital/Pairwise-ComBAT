@@ -8,7 +8,7 @@ from pairwise_combat.harmonization.QuickCombat import QuickCombat
 class QuickCombatPairwise(QuickCombat):
     """
     Quick ComBat: Harmonize the moving site to the reference site.
-    Regression parameters are jointly fitted as in Fortin et al. 2017.
+    Regression parameters are jointly fitted as in Fortin et al. 2017. TODO
     """
 
     def __init__(

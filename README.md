@@ -1,7 +1,7 @@
 # Pairwise-ComBAT
 Code of the original version of the ComBAT harmonization method as described in the following seminal papers
 
-
+TODO
 |       | Papers     | Paper Link
 | -------------  | -------------  | -------------  |
 | ComBat for multi-site DTI data    | Jean-Philippe Fortin, Drew Parker, Birkan Tunc, Takanori Watanabe, Mark A Elliott, Kosha Ruparel, David R Roalf, Theodore D Satterthwaite, Ruben C Gur, Raquel E Gur, Robert T Schultz, Ragini Verma, Russell T Shinohara. **Harmonization Of Multi-Site Diffusion Tensor Imaging Data**. NeuroImage, 161, 149-170, 2017  |[Link](https://www.sciencedirect.com/science/article/pii/S1053811917306948?via%3Dihub#!)| 
