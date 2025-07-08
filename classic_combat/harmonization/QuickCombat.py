@@ -416,8 +416,7 @@ class QuickCombat(QuickHarmonizationMethod):
         # g_bar: mean of the standardized estimate of the additive bias
         # without empirical bayes
         gamma_bar = np.mean(gamma_hat)
-        # TODO ici on fait reference a tau
-        # t2: tau ** 2, variance of the standardized estimate of the additive bias 
+        # t2: variance of the standardized estimate of the additive bias 
         # without empirical bayes
         t2 = np.var(gamma_hat, ddof=1)
 
