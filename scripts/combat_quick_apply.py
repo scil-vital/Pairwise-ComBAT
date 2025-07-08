@@ -15,9 +15,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from classic_combat.harmonization import from_model_filename
-from classic_combat.utils.combatio import save_quickcombat_data_to_csv
-from classic_combat.utils.scilpy_utils import (
+from pairwise_combat.harmonization import from_model_filename
+from pairwise_combat.utils.combatio import save_quickcombat_data_to_csv
+from pairwise_combat.utils.scilpy_utils import (
     add_overwrite_arg,
     add_verbose_arg,
     assert_outputs_exist,

@@ -9,7 +9,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
-from classic_combat.utils.combatio import load_sites_data
+from pairwise_combat.utils.combatio import load_sites_data
 
 
 def count_by_category(df, column_name, bundles, metrics):

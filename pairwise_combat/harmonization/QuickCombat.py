@@ -5,7 +5,7 @@ import sys
 import numpy as np
 from matplotlib.pyplot import *
 
-from classic_combat.harmonization.QuickHarmonizationMethod import (
+from pairwise_combat.harmonization.QuickHarmonizationMethod import (
     QuickHarmonizationMethod,
 )
 

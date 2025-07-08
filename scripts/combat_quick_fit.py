@@ -4,11 +4,11 @@
 Script to compute the transfer function from a moving site to a reference site.
 
 Harmonization method:
-    classic: uses both moving and reference data to fit the covariate
+    pairwise: uses both moving and reference data to fit the covariate
              regression parameters (Beta_mov).
 
 Examples:
-# Use the classic method to harmonize the moving site data to the reference site data 
+# Use the pairwise method to harmonize the moving site data to the reference site data 
 # (linear)
 combat_quick_fit.py reference_site.raw.csv.gz moving_site.raw.csv.gz
 
@@ -21,8 +21,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from classic_combat.harmonization import QuickCombatClassic
-from classic_combat.utils.scilpy_utils import (
+from pairwise_combat.harmonization import QuickCombatPairwise
+from pairwise_combat.utils.scilpy_utils import (
     add_overwrite_arg,
     add_verbose_arg,
     assert_outputs_exist,
@@ -128,7 +128,7 @@ def main():
     os.makedirs(args.out_dir, exist_ok=True)
     assert_outputs_exist(parser, args, output_filename, check_dir_exists=True)
 
-    QC = QuickCombatClassic(
+    QC = QuickCombatPairwise(
         ignore_handedness_covariate=args.ignore_handedness,
         ignore_sex_covariate=args.ignore_sex,
         use_empirical_bayes=not args.no_empirical_bayes,

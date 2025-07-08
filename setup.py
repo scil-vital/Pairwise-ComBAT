@@ -16,14 +16,14 @@ setup(
     classifiers=[        
         "Programming Language :: Python :: 3.9",
     ],
-    description="ComBAT harmonization algorithm.",
+    description="Pairwise-ComBAT harmonization algorithm.",
 
     url="https://github.com/scil-vital/Vanilla-ComBAT",
     project_urls={
         "Github": "https://github.com/scil-vital/Vanilla-ComBAT",
     },
-    name="classic_combat",
-    packages=["classic_combat"],
+    name="pairwise_combat",
+    packages=["pairwise_combat"],
     version="1.0.0",
     zip_safe=False,
     scripts=glob("scripts/*.py"),

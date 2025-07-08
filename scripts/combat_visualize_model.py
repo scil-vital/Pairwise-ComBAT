@@ -28,17 +28,17 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-from classic_combat.harmonization import from_model_filename
-from classic_combat.utils.combatio import load_sites_data
-from classic_combat.utils.scilpy_utils import add_overwrite_arg, add_verbose_arg
-from classic_combat.visualization.plots import (
+from pairwise_combat.harmonization import from_model_filename
+from pairwise_combat.utils.combatio import load_sites_data
+from pairwise_combat.utils.scilpy_utils import add_overwrite_arg, add_verbose_arg
+from pairwise_combat.visualization.plots import (
     add_models_to_plot,
     add_scatterplot_to_curve,
     initiate_joint_marginal_plot,
     scale_color,
     update_global_figure_style_and_save,
 )
-from classic_combat.visualization.viz import custom_palette, generate_query, line_style
+from pairwise_combat.visualization.viz import custom_palette, generate_query, line_style
 
 
 def _build_arg_parser():

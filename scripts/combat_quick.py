@@ -7,7 +7,7 @@ This script calls combat_quick_fit.py, combat_quick_apply.py, combat_visualize_m
 combat_visualize_harmonization.py. The exact commands are printed in the terminal.
 
 Harmonization method:
-    classic:
+    pairwise:
             uses both moving and reference data to fit the covariates regression parameters
             (Beta_mov). Fortin et al., 2017 method, see https://pubmed.ncbi.nlm.nih.gov/28826946/
 
@@ -16,7 +16,7 @@ NOTE: the harmonization parameters are preset. See default settings.
 
 Example:
 
-# Harmonized with the Classic method (i.e. Fortin et al., (2017) method)
+# Harmonized with the Pairwise method (i.e. Fortin et al., (2017) method)
 combat_quick.py reference_site.raw.csv.gz moving_site.raw.csv.gz
 
 
@@ -28,7 +28,7 @@ import subprocess
 
 import pandas as pd
 
-from classic_combat.utils.scilpy_utils import add_overwrite_arg, add_verbose_arg
+from pairwise_combat.utils.scilpy_utils import add_overwrite_arg, add_verbose_arg
 
 
 def _build_arg_parser():
