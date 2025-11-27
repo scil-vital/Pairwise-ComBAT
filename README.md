@@ -2,20 +2,18 @@
 
 Pairwise-ComBat is an extention of ComBat, an harmonization method often used in MRI imaging.  The main caracteristic of Pairwise-ComBat is that is harmonizes together a pair of sites, i.e. a "moving site" that is aligned onto a "target site".  Please refer to Figure 1 a) and j) for an illustration.  
 
-This is different from ComBat which harmonizes of a group of $N\leq 2$ sites all together.  Pairwise-ComBat is particularly relevent for normative modeling applications in which a well populated reference site is a "target" on which each other "moving" site is harmonized on to.
+This is different from ComBat which harmonizes of a group of $N\geq 2$ sites all together.  Pairwise-ComBat is particularly relevent for normative modeling applications in which a well populated reference site is a "target" on which each other "moving" site is harmonized on to.
 
-<p>
+
 <img src="pairwise-combat-steps.png" alt="drawing" width="800"/>
-</p>
-<br>For more details on Pairwise-ComBat, please refer (**and cite**) the following paper
 
-|       | Paper to cited    | Paper Link
+<br>For more details on Pairwise-ComBat, please refer **and cite** the following paper
+
+|       | Paper to cite    | Paper Link
 | -------------  | -------------  | -------------  |
 | Pairwise-ComBat | M. Edde, G.Girard, Y. David, M. Descoteaux, P-M Jodoin.  **Challenges and best practices when using ComBAT to harmonize diffusion MRI data**. Nature Scientific Reports:15, Article number:41508, 2025. | [Nature SR Link](https://www.nature.com/articles/s41598-025-25400-x)  [arxiv link](https://arxiv.org/abs/2505.14722) |
 
-<br>
-<br>
-<br> Please note that the code on this repo is a revisited version of Jean-Philippe Fortin's [original work](https://github.com/Jfortin1/ComBatHarmonization).
+<br>Please note that the code on this repo is a revisited version of Jean-Philippe Fortin's [original work](https://github.com/Jfortin1/ComBatHarmonization).
 The original version of ComBAT is described in the following seminal papers
 
 
