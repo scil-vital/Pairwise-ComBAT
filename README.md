@@ -9,7 +9,7 @@ This is different from ComBat which harmonizes of a group of $N\geq 2$ sites all
 
 <br>For more details on Pairwise-ComBat, please refer **and cite** the following paper
 
-|       | Paper to cited    | Paper Link
+|       | Paper to cite    | Paper Link
 | -------------  | -------------  | -------------  |
 | Pairwise-ComBat | M. Edde, G.Girard, Y. David, M. Descoteaux, P-M Jodoin.  **Challenges and best practices when using ComBAT to harmonize diffusion MRI data**. Nature Scientific Reports:15, Article number:41508, 2025. | [Nature SR Link](https://www.nature.com/articles/s41598-025-25400-x)  [arxiv link](https://arxiv.org/abs/2505.14722) |
 
