@@ -3,16 +3,15 @@ import logging
 import sys
 
 import numpy as np
-from matplotlib.pyplot import *
 
-from pairwise_combat.harmonization.QuickHarmonizationMethod import (
-    QuickHarmonizationMethod,
+from pairwise_combat.harmonization.HarmonizationMethod import (
+    HarmonizationMethod,
 )
 
 
-class QuickCombat(QuickHarmonizationMethod):
+class Combat(HarmonizationMethod):
     """
-    Quick ComBat: Abstract class.
+    ComBat: Abstract class.
     """
 
     def __init__(
@@ -22,13 +21,14 @@ class QuickCombat(QuickHarmonizationMethod):
         ignore_sex_covariate=False,
         ignore_handedness_covariate=False,
         use_empirical_bayes=True,
-        limit_age_range=False
+        limit_age_range=False,
     ):
         """
         use_empirical_bayes: bool
             Uses empirical Bayes estimator for alpha and sigma estimation.
         limit_age_range: bool
-            Remove reference data with age outside the range of the moving site.
+            Remove reference data with age outside the range
+            of the moving site.
         """
         super().__init__(
             bundle_names,
@@ -38,7 +38,6 @@ class QuickCombat(QuickHarmonizationMethod):
         )
         self.use_empirical_bayes = use_empirical_bayes
         self.limit_age_range = limit_age_range
-
 
     def standardize_moving_data(self, X, Y):
         """
@@ -90,7 +89,8 @@ class QuickCombat(QuickHarmonizationMethod):
         for b in mov_data.bundle.unique():
             if b not in self.bundle_names:
                 logging.info(
-                    "Bundle %s was not found in the reference site and will be ignored."
+                    "Bundle %s was not found in the reference site "
+                    "and will be ignored."
                     % b
                 )
         return ref_data, mov_data
@@ -108,7 +108,8 @@ class QuickCombat(QuickHarmonizationMethod):
         dists = []
         for bundle in self.bundle_names:
             dists.append(
-                self.get_bundle_bhattacharyya_distance(ref_data, mov_data, bundle)
+                self.get_bundle_bhattacharyya_distance(ref_data, mov_data,
+                                                       bundle)
             )
         return dists
 
@@ -143,7 +144,7 @@ class QuickCombat(QuickHarmonizationMethod):
         )
         mov_dist = y_mov[bundle_idx] - self.alpha[bundle_idx] - covariate_effect_mov
 
-        return QuickCombat.bhattacharyya_distance(ref_dist, mov_dist)
+        return Combat.bhattacharyya_distance(ref_dist, mov_dist)
 
     @staticmethod
     def bhattacharyya_distance(target_dist, moving_dist):
@@ -182,12 +183,8 @@ class QuickCombat(QuickHarmonizationMethod):
         """
         super().initialize_from_model_params(model_filename)
 
-        params = np.loadtxt(model_filename, delimiter=",", dtype=str, skiprows=1)
-
         self.use_empirical_bayes = self.model_params["use_empirical_bayes"]
         self.limit_age_range = self.model_params["limit_age_range"]
-
-
 
     def set_model_fit_params(self, ref_data, mov_data):
         """
@@ -246,10 +243,10 @@ class QuickCombat(QuickHarmonizationMethod):
             hstack_list.append(np.ones(len(data["sid"])))  # intercept
 
             if not self.ignore_sex_covariate:
-                hstack_list.append(QuickCombat.to_category(data["sex"]))
+                hstack_list.append(Combat.to_category(data["sex"]))
 
             if not self.ignore_handedness_covariate:
-                hstack_list.append(QuickCombat.to_category(data["handedness"]))
+                hstack_list.append(Combat.to_category(data["handedness"]))
 
             ages = data["age"].to_numpy()
             hstack_list.append(ages)
@@ -280,7 +277,8 @@ class QuickCombat(QuickHarmonizationMethod):
     @staticmethod
     def get_alpha_beta(X, Y):
         """
-        Fit the regression parameters of the covariates. This may include Age, Sex and Handedness.
+        Fit the regression parameters of the covariates.
+        This may include Age, Sex and Handedness.
         The age may be a linear or quadratic fit. See `get_design_matrices(.)`.
         Subjects with nans are removed from the estimation.
 
@@ -307,7 +305,7 @@ class QuickCombat(QuickHarmonizationMethod):
             mod = mod[wh, :]
             yy = yy[wh]
             mod_transpose_mod = np.dot(mod.T, mod)
-
+            
             vec = np.dot(mod.T, yy)
 
             B = np.linalg.solve(mod_transpose_mod, vec)
@@ -318,7 +316,8 @@ class QuickCombat(QuickHarmonizationMethod):
     @staticmethod
     def get_sigma(X, Y, alpha, beta):
         """
-        Calculate the standard deviation of the data after removing the covariate effect.
+        Calculate the standard deviation of the data
+        after removing the covariate effect.
 
         X: array
             The design matrix of the covariates.
@@ -371,7 +370,8 @@ class QuickCombat(QuickHarmonizationMethod):
     @staticmethod
     def estimate_b_prior(delta_hat):
         """
-        Estimate the `b` prior. `b` is the scale parameter of the inverse gamma.
+        Estimate the `b` prior. `b` is the scale parameter
+        of the inverse gamma.
         `delta` is the estimate of the multiplicative bias.
 
         detla_hat: array
@@ -400,7 +400,8 @@ class QuickCombat(QuickHarmonizationMethod):
         gamma_hat: array
             Standardized estimate of the additive bias. No empirical bayes.
         delta_hat:
-            Standardized estimate of the multiplicative bias. No empirical bayes.
+            Standardized estimate of the multiplicative bias.
+            No empirical bayes.
         conv: float
             Convergence, after this the loop will stop
 
@@ -410,24 +411,26 @@ class QuickCombat(QuickHarmonizationMethod):
         g_new: array
             Standardized estimate of the additive bias, using empirical bayes
         d_new: array
-            Standardized estimate of the multiplicative bias, using empirical bayes
+            Standardized estimate of the multiplicative bias,
+            using empirical bayes
 
         """
         # g_bar: mean of the standardized estimate of the additive bias
         # without empirical bayes
         gamma_bar = np.mean(gamma_hat)
-        # t2: variance of the standardized estimate of the additive bias 
-        # without empirical bayes
+
+        # t2: tau ** 2, variance of the standardized estimate
+        # of the additive bias without empirical bayes
         t2 = np.var(gamma_hat, ddof=1)
 
         # a: shape of the multplicative bias (shape in an inver-gamma)
-        a = QuickCombat.estimate_a_prior(delta_hat)
+        a = Combat.estimate_a_prior(delta_hat)
         # b: scale of the multplicative bias (scale in an inver-gamma)
-        b = QuickCombat.estimate_b_prior(delta_hat)
+        b = Combat.estimate_b_prior(delta_hat)
 
         # The number of subject per bundle may vary. Here we take the mean.
         n = np.array([len(d) for d in sdat])
-  
+
         g_old = gamma_hat.copy()
         d_old = delta_hat.copy()
 
@@ -450,5 +453,5 @@ class QuickCombat(QuickHarmonizationMethod):
             g_old = g_new.copy()
             d_old = d_new.copy()
             count = count + 1
-        
+
         return g_new, d_new**0.5
