@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 Visualizes reference site (target) and moving site before (raw) and after (combat) harmonization.
-To view several sites at once, use combat_quick_visualize.py.
+To view several sites at once, use combat_visualize.
 
 By default, the script displays the mean value (mean) and standard deviations (SD) per percentile,
-per metric and for the AF left bundle (mni_AF_L) for the reference and moving sites before (raw)
+per metric and for the AF left bundle (AF_L) for the reference and moving sites before (raw)
 and after (harmonized, ComBAT) harmonization, using a dynamic sliding window.
 
 Input:
     Reference corresponds to data from the site used as reference.
     Moving data - provide 2 inputs: raw data csv (*.raw.csv) and
-                                    harmonized data csv (*.result.csv from qc_apply script).
+                                    harmonized data csv (*.harmonized.csv from qc_apply script).
 
 Output:
     Outname: Corresponds to the prefix used to save generated figures.
-             By default/option: {AgeCurve_name/outname}_method_name_metric_bundle_{+/- suffix}.png
+             By default/option: {AgeCurve_name/outname}_name_metric_bundle_{+/- suffix}.png
                                 with name = reference_moving, outname replaces 'AgeCurve_name'
              Possibility to add a suffix if needed with the --add_suffix option.
 
@@ -32,33 +33,29 @@ Display options:
     allow you to remove elements such as disease data.
     The --display_point option will display data moving with a scatterplot rather than a curve.
     With the --display_errors option, it displays the uncertainty value (uncertainty)
-    or the error bars (bound) in the post-harmonization graph, ONLY with the “single_subject”
+    or the error bars (bound) in the post-harmonization graph, ONLY with the "single_subject"
     harmonization. For the moment, this option is only available for the --display_point option.
 
 # Default usage:
-combat_visualize_harmonization.py ref.raw.csv.gz moving.raw.csv.gz harmonization.results.csv
+combat_visualize_harmonization ref.raw.csv.gz moving.raw.csv.gz *.harmonized.csv
 
 --------------------------------
 
 Usage examples:
 # Output options:
-combat_visualize_harmonization.py ref.raw.csv.gz moving.raw.csv.gz harmonization.results.csv
+combat_visualize_harmonization ref.raw.csv.gz moving.raw.csv.gz *.harmonized.csv.gz
                             --outname AgeCurve_AF_L --out_dir ./figures/ --add_suffix test
 
-# Display data for all bundles:
-combat_visualize_harmonization.py ref.raw.csv.gz moving.raw.csv.gz harmonization.results.csv
-                            --bundles all
-
 # Display data for n bundles:
-combat_visualize_harmonization.py ref.raw.csv.gz moving.raw.csv.gz harmonization.results.csv
-                            --bundles mni_AF_L mni_CC_L mni_CST_L
+combat_visualize_harmonization ref.raw.csv.gz moving.raw.csv.gz *.harmonized.csv.gz
+                            --bundles AF_L CC_L CST_L
 
 # Display data without percentiles and disease:
-combat_visualize_harmonization.py ref.raw.csv.gz moving.raw.csv.gz harmonization.results.csv
+combat_visualize_harmonization ref.raw.csv.gz moving.raw.csv.gz *.harmonized.csv.gz
                             --hide_disease --hide_percentiles
 
 # Display data moving with a scatterplot:
-combat_visualize_harmonization.py ref.raw.csv.gz moving.raw.csv.gz harmonization.results.csv
+combat_visualize_harmonization ref.raw.csv.gz moving.raw.csv.gz *.harmonized.csv.gz
                             --display_point
 
 """
@@ -71,9 +68,9 @@ from itertools import product
 import numpy as np
 import pandas as pd
 
-from vanilla_combat.utils.combatio import load_sites_data
-from vanilla_combat.utils.scilpy_utils import add_overwrite_arg, add_verbose_arg
-from vanilla_combat.visualization.plots import (
+from pairwise_combat.utils.combatio import load_sites_data
+from pairwise_combat.utils.scilpy_utils import add_overwrite_arg, add_verbose_arg
+from pairwise_combat.visualization.plots import (
     add_errorbars_to_plot,
     add_reference_percentiles_to_curve,
     add_scatterplot_to_curve,
@@ -81,7 +78,7 @@ from vanilla_combat.visualization.plots import (
     initiate_joint_marginal_plot,
     update_global_figure_style_and_save,
 )
-from vanilla_combat.visualization.viz import (
+from pairwise_combat.visualization.viz import (
     compute_reference_windows_and_percentiles_by_windows,
     compute_site_curve,
     custom_palette,
@@ -97,154 +94,115 @@ def _build_arg_parser():
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
 
-    p.add_argument("in_reference", help="Path to CSV for reference site (raw data).")
-    p.add_argument(
-        "in_movings",
-        nargs="+",
-        help="Path to 2 CSVs file for moving site: Raw and harmonized.",
-    )
+    p.add_argument("in_reference",
+                   help="Path to CSV for reference site (raw data).")
+    p.add_argument("in_movings",
+                   nargs="+",
+                   help="Path to 2 CSVs file for moving site: Raw and harmonized.")
 
     out = p.add_argument_group(title="Options for output figure.")
-    out.add_argument(
-        "--out_dir",
-        help="Output directory.[%(default)s]",
-        default="./",
-    )
-    out.add_argument("--outname", help="Filename to save figure.")
-    out.add_argument(
-        "--add_suffix", help="Add suffix to figure title and output PNG filename."
-    )
+    out.add_argument("--out_dir",
+                     default="./",
+                     help="Output directory.[%(default)s]")
+    out.add_argument("--outname",
+                     help="Filename to save figure.")
+    out.add_argument("--add_suffix",
+                     help="Add suffix to figure title and output PNG filename.")
 
-    wdw = p.add_argument_group(
-        title="Window options for the moving average mean and standard "
-        "deviation computation"
-    )
-    wdw.add_argument(
-        "--window_size",
-        type=int,
-        default=20,
-        help="Window size in years. [%(default)s].",
-    )
-    wdw.add_argument(
-        "--window_count",
-        type=int,
-        default=10,
-        help="Minimum number of subjects per window. [%(default)s].",
-    )
-    wdw.add_argument(
-        "--no_dynamic_window",
-        action="store_true",
-        help="Use to avoid updating the window size to have a minimum number of "
-        "subjects per window. Not recommended.",
-    )
-    wdw.add_argument(
-        "--min_subject_per_site",
-        type=int,
-        default=10,
-        help="Exclude site fewer subjects than min_subject_per_site [%(default)s].",
-    )
+    wdw = p.add_argument_group(title="Window options for the "
+                                     "moving average mean and standard "
+                                     "deviation computation")
+    wdw.add_argument("--window_size",
+                     type=int,
+                     default=20,
+                     help="Window size in years. [%(default)s].")
+    wdw.add_argument("--window_count",
+                     type=int,
+                     default=10,
+                     help="Minimum number of subjects per window. [%(default)s].")
+    wdw.add_argument("--no_dynamic_window",
+                     action="store_true",
+                     help="Use to avoid updating the window size to have a minimum number of "
+                          "subjects per window. Not recommended.")
+    wdw.add_argument("--min_subject_per_site",
+                     type=int,
+                     default=10,
+                     help="Exclude site fewer subjects than min_subject_per_site [%(default)s].")
 
     data = p.add_argument_group(title="Options for data selection")
-    data.add_argument(
-        "--ages",
-        nargs=2,
-        default=(20, 90),
-        metavar=("MIN", "MAX"),
-        help="Range of ages to use min, max. Affects only the reference site."
-        " [%(default)s].",
-    )
-    data.add_argument(
-        "--bundles",
-        nargs="+",
-        help="List of bundle to use for figures. To plot all bundles use "
-        "--bundles all. ['mni_IIT_mask_skeletonFA'].",
-    )
-    data.add_argument("--sexes", nargs="+", help="List of sex to use. All by default.")
-    data.add_argument(
-        "--handednesses", nargs="+", help="List of handednesses to use. All by default."
-    )
-    data.add_argument(
-        "--diseases", nargs="+", help="List of diseases to use. All by default."
-    )
+    data.add_argument("--ages",
+                      nargs=2,
+                      default=(20, 90),
+                      metavar=("MIN", "MAX"),
+                      help="Range of ages to use min, max. Affects only the reference site."
+                           " [%(default)s].")
+    data.add_argument("--bundles",
+                      nargs="+",
+                      help="List of bundle to use for figures."
+                      "By default, it takes all bundles.")
+    data.add_argument("--sexes",
+                      nargs="+",
+                      help="List of sex to use. All by default.")
+    data.add_argument("--handednesses",
+                      nargs="+",
+                      help="List of handednesses to use. All by default.")
+    data.add_argument("--diseases",
+                      nargs="+",
+                      help="List of diseases to use. All by default.")
 
     viz = p.add_argument_group(title="Display options")
-    viz.add_argument(
-        "--display_point",
-        action="store_true",
-        help="Show moving site with a scatterplot rather than a curve.",
-    )
-    viz.add_argument(
-        "--display_marginal_hist",
-        action="store_true",
-        help="Add marginal histograms to plot.",
-    )
-    viz.add_argument(
-        "--hide_disease",
-        action="store_true",
-        help="Deletes data corresponding to diseases.",
-    )
-    viz.add_argument(
-        "--hide_percentiles",
-        action="store_true",
-        help="Show data with SD rather than SD per percentiles for both reference and"
-        " moving sites.",
-    )
+    viz.add_argument("--display_point",
+                     action="store_true",
+                     help="Show moving site with a scatterplot rather than a curve.")
+    viz.add_argument("--display_marginal_hist",
+                     action="store_true",
+                     help="Add marginal histograms to plot.")
+    viz.add_argument("--hide_disease",
+                     action="store_true",
+                     help="Deletes data corresponding to diseases.")
+    viz.add_argument("--hide_percentiles",
+                     action="store_true",
+                     help="Show data with SD rather than SD per percentiles for both reference and"
+                          " moving sites.")
 
     plot = p.add_argument_group(title="Options for plot.")
-    plot.add_argument(
-        "--randomize_line",
-        action="store_true",
-        help="Will choose a random color and linestyle for site moving.",
-    )
-    plot.add_argument(
-        "--increase_ylim",
-        type=int,
-        default=5,
-        help="Percentage of increase and decrease of y-axis limit [%(default)s].",
-    )
-    plot.add_argument(
-        "--fixed_ylim",
-        nargs=2,
-        metavar=("MIN", "MAX"),
-        help="Fixed values for y-axis limit.",
-    )
-    plot.add_argument(
-        "--y_axis_percentile",
-        nargs=2,
-        default=(1, 99),
-        metavar=("MIN", "MAX"),
-        help="Range of metric value to use for min,max in percentile [%(default)s].",
-    )
-    plot.add_argument(
-        "--percentiles",
-        nargs="+",
-        default=(5, 25, 50, 75, 95),
-        help="Number of percentile use to add percentile on curve.",
-    )
-    plot.add_argument(
-        "--line_widths",
-        nargs="+",
-        default=(0.25, 1, 2, 1, 0.25),
-        help="Line width for percentile delimitation.",
-    )
-    plot.add_argument(
-        "--line_style",
-        help="Line style for moving site data only. Default is dashed style.",
-    )
+    plot.add_argument("--randomize_line",
+                      action="store_true",
+                      help="Will choose a random color and linestyle for site moving.")
+    plot.add_argument("--increase_ylim",
+                      type=int,
+                      default=5,
+                      help="Percentage of increase and decrease of y-axis limit [%(default)s].")
+    plot.add_argument("--fixed_ylim",
+                      nargs=2,
+                      metavar=("MIN", "MAX"),
+                      help="Fixed values for y-axis limit.")
+    plot.add_argument("--y_axis_percentile",
+                      nargs=2,
+                      default=(1, 99),
+                      metavar=("MIN", "MAX"),
+                      help="Range of metric value to use for min,max in percentile [%(default)s].")
+    plot.add_argument("--percentiles",
+                      nargs="+",
+                      default=(5, 25, 50, 75, 95),
+                      help="Number of percentile use to add percentile on curve.")
+    plot.add_argument("--line_widths",
+                      nargs="+",
+                      default=(0.25, 1, 2, 1, 0.25),
+                      help="Line width for percentile delimitation.")
+    plot.add_argument("--line_style",
+                      help="Line style for moving site data only. Default is dashed style.")
 
     error = p.add_argument_group(
         title="Options to plot error bars."
-        "Designed for single-subject harmonization data."
-    )
-    error.add_argument(
-        "--display_errors", action="store_true", help="Display error bars on the plot."
-    )
-    error.add_argument(
-        "--error_metric",
-        default="uncertainty",
-        choices=["uncertainty", "bounds"],
-        help="Error metric used to display error bar [%(default)s].",
-    )
+        "Designed for single-subject harmonization data.")
+    error.add_argument("--display_errors",
+                       action="store_true",
+                       help="Display error bars on the plot.")
+    error.add_argument("--error_metric",
+                       default="uncertainty",
+                       choices=["uncertainty", "bounds"],
+                       help="Error metric used to display error bar [%(default)s].")
     add_verbose_arg(p)
     add_overwrite_arg(p)
 
@@ -283,17 +241,24 @@ def main():
     metric = df.metric.unique()[0]
 
     all_bundles = np.intersect1d(df_ref.bundle.unique(), df_moving.bundle.unique())
+
     if args.bundles is None:
-        args.bundles = ["mni_IIT_mask_skeletonFA"]
+        for b in all_bundles:
+            if "skeleton" in b:
+                args.bundles = [b]
+                break
     elif args.bundles == ["all"]:
         args.bundles = all_bundles
+
     for b in args.bundles:
         if b not in all_bundles:
             args.bundles.remove(b)
             logging.warning("Bundle %s not founded in the data.", b)
+
     if len(args.bundles) == 0:
         args.bundles = all_bundles[0:1]
-        logging.warning("No valid input bundle. Selecting bundle %s", args.bundles)
+        logging.warning("No valid input bundle. "
+                        "Selecting bundle %s", args.bundles)
 
     if args.sexes is None:
         args.sexes = list(np.unique(df.sex))
@@ -406,7 +371,7 @@ def main():
                 hist_palette=custom_palette[: len(valid_site_list)],
             )
 
-            ## Reference data
+            # Reference data
             logging.info(
                 "Harmonization method: %s - Display data for reference site: %s ",
                 harmonization,
@@ -477,7 +442,7 @@ def main():
                     args.line_widths,
                 )
 
-            ## Moving site data
+            # Moving site data
             logging.info(
                 "Harmonization method: %s - Display data for moving site: %s ",
                 harmonization,
@@ -520,7 +485,7 @@ def main():
                             df_site["err_upper"].values,
                         ]
                     # Check if error_data is not empty
-                    if np.isnan(error_data).all() == True:
+                    if np.isnan(error_data).all():
                         raise ValueError(
                             "No error data found for: {}, {}".format(bundle, metric)
                         )

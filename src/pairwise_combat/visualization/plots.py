@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 Plotting functions to harmonization.
 
@@ -18,7 +19,7 @@ import pandas as pd
 import seaborn as sns
 from matplotlib import pyplot as plt
 
-from vanilla_combat.utils.scilpy_utils import assert_outputs_exist
+from pairwise_combat.utils.scilpy_utils import assert_outputs_exist
 
 matplotlib.use("Agg")
 warnings.filterwarnings("ignore")
@@ -659,9 +660,11 @@ def update_global_figure_style_and_save(
 
     fig.fig.subplots_adjust(top=0.9)
 
+    method_name = harmonization_type
     prefix_title = ""
     if harmonization_type != "raw":
         prefix_title = "ComBAT-"
+        method_name += "_harmonized"
 
     fig.fig.suptitle(
         prefix_title
@@ -670,8 +673,6 @@ def update_global_figure_style_and_save(
         + bundle.replace("_", " ").replace("mni ", ""),
         fontsize=title_fontsize,
     )
-
-    method_name = harmonization_type
 
     if outname is None:
         outname = "{}_{}_{}_{}{}.png".format(
