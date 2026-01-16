@@ -5,7 +5,7 @@ Pairwise-ComBat is an extention of ComBat, an harmonization method often used in
 This is different from ComBat which harmonizes of a group of $N\geq 2$ sites all together.  Pairwise-ComBat is particularly relevent for normative modeling applications in which a well populated reference site is a "target" on which each other "moving" site is harmonized on to.
 
 
-<img src="pairwise-combat-steps.png" alt="drawing" width="800"/>
+<img src="images/pairwise-combat-steps.png" alt="drawing" width="800"/>
 
 <br>For more details on Pairwise-ComBat, please refer **and cite** the following paper
 
@@ -59,7 +59,7 @@ All scripts accept compressed or uncompressed CSV files.
 | `src/pairwise_combat/cli/` | Production-ready scripts to fit, apply, and visualize ComBAT. |
 | `src/pairwise_combat/cli/tests/` | Automated checks (for example `pytest scripts/tests/test_combat_pipeline.py`). |
 | `src/pairwise_combat/cli_dev/` | Research helpers and additional plotting utilities (optional for end-users). |
-| `src/pairwise_combat/data/` | Example datasets and sample figures. |
+| `src/pairwise_combat/data/` | Example datasets and sample figures. Real diffusion MRI data are available at : https://zenodo.org/records/15693521|
 | `pyproject.toml` | Package configuration file. |
 
 ## Expected data format
@@ -81,7 +81,7 @@ sid,site,bundle,metric,mean,age,sex,handedness,disease
 
 `src/pairwise_combat/data/` contains fully fledged examples (`CamCAN.md.raw.csv.gz` and
 `ModifiedCamCAN.md.raw.csv.gz`) illustrating the column layout
-distribution.
+distribution. Diffusion MRI data from real patients are available at : https://zenodo.org/records/15693521
 
 ## Easy start
 
@@ -99,6 +99,13 @@ This produces:
 - a fitted model (`quickstart_demo/ModifiedCamCAN-CamCAN.md.model.csv`)
 - harmonized data (`quickstart_demo/ModifiedCamCAN.md.csv.gz`)
 - QC metrics and figures inside `quickstart_demo/`
+
+
+<p align="center">
+  <img src="images/AgeCurve_CamCAN-ModifiedCamCAN_raw_md_mniIITmaskskeletonFA.png" width="49%" />
+  <img src="images/AgeCurve_CamCAN-ModifiedCamCAN_pairwise_harmonized_md_mniIITmaskskeletonFA.png" width="49%" />
+</p>
+
 
 ## Main scripts
 
