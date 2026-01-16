@@ -3,5 +3,6 @@
 *.so
 *.c
 *.cpp
+*.png
 src/pairwise_combat/cli/tests/out
 src/pairwise_combat.egg-info
