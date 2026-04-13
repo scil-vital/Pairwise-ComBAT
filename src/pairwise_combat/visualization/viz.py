@@ -4,7 +4,7 @@
 Dataframe computation and manipulation functions for viewing harmonization and raw data.
 
 Includes 3 dictionaries: color palette, linestyle palette and marker palette.
-Also includes a set of functions for manipulating dataframes (pandas) and computing a 
+Also includes a set of functions for manipulating dataframes (pandas) and computing a
 number of elements used by plots functions (plots.py).
 
 """
@@ -206,10 +206,10 @@ def generate_query(
         [
             (
                 f'{col} == "{row}"'
-                if type(row) == str
+                if type(row) is str
                 else (
                     f"{col} == {row}"
-                    if type(row) == int or float
+                    if isinstance(row, (int, float))
                     else f"" if row is None else f"{col} in {row}"
                 )
             )
